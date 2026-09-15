@@ -1,0 +1,116 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+ * UOP design tokens
+ * Extracted from the "Foundations + Core" frame of the UOP Figma file.
+ * Every value below has a matching swatch/spec in that frame - do not add
+ * colours, sizes or radii here that the design file does not define.
+ * ------------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+
+  /* 1. Colour palette ----------------------------------------------------- */
+  /* brand */
+  --color-brand: #316bf3;           /* buttons, icon fills, active nav, progress */
+  --color-brand-secondary: #0051d5; /* links, action text, outline button */
+  --color-brand-tint: #dbe1ff;      /* trend pill background (used at 50%) */
+  --color-brand-dark: #0b1f3a;      /* dark badge background */
+  --color-brand-subtle: #f0f4ff;    /* active sidebar item background */
+
+  /* text */
+  --color-ink: #000615;             /* headings, primary labels */
+  --color-ink-muted: #44474d;       /* subheadings, secondary body, table cells */
+  --color-on-brand: #fefcff;        /* text on brand fills */
+  --color-on-dark-muted: #7587a7;   /* muted text on dark surfaces */
+
+  /* surfaces + lines */
+  --color-surface: #ffffff;         /* cards, main content area */
+  --color-surface-subtle: #f5f3f6;  /* table header row, sidebar, page background */
+  --color-avatar: #e4e2e5;          /* avatar placeholder background */
+  --color-border: #c4c6ce;          /* card borders, dividers, input borders */
+
+  /* status */
+  --color-danger: #ba1a1a;
+  --color-danger-dark: #93000a;
+  --color-danger-tint: #ffdad6;
+  --color-success: #1b873a;
+  --color-success-tint: #d3f5e1;
+
+  /* domain */
+  --color-course-surface: #321800;  /* course/book icon container */
+  --color-course-icon: #a87e59;     /* course/book icon fill */
+
+  /* 2. Type scale --------------------------------------------------------- */
+  --text-heading-2xl: 2.25rem;              /* 36 / 700 */
+  --text-heading-2xl--line-height: 2.75rem; /* 44 */
+  --text-heading-2xl--letter-spacing: -0.02em;
+
+  --text-heading-xl: 1.875rem;              /* 30 / 600 */
+  --text-heading-xl--line-height: 2.375rem; /* 38 */
+  --text-heading-xl--letter-spacing: -0.01em;
+
+  --text-heading-lg: 1.25rem;               /* 20 / 600 */
+  --text-heading-lg--line-height: 1.75rem;  /* 28 */
+
+  --text-heading-md: 1rem;                  /* 16 / 600 */
+  --text-heading-md--line-height: 1.5rem;   /* 24 */
+
+  --text-body-md: 0.875rem;                 /* 14 / 400 */
+  --text-body-md--line-height: 1.25rem;     /* 20 */
+
+  --text-ui-md: 0.875rem;                   /* 14 / 600 - button + field text */
+  --text-ui-md--line-height: 1.3125rem;     /* 21 */
+
+  --text-nav: 0.8125rem;                    /* 13 / 500 - sidebar + nav items */
+  --text-nav--line-height: 1.25rem;         /* 20 */
+
+  --text-label-sm: 0.75rem;                 /* 12 / 600 - field labels, badges */
+  --text-label-sm--line-height: 1.125rem;   /* 18 */
+
+  --text-label-xs: 0.6875rem;               /* 11 / 500 - eyebrow labels */
+  --text-label-xs--line-height: 1rem;       /* 16 */
+
+  /* 3. Spacing + radius --------------------------------------------------- */
+  /* Spacing uses Tailwind's numeric scale, which already lands on the Figma
+   * values exactly - no custom names, because `--spacing-sm` would also
+   * redefine `max-w-sm`, `w-lg` and friends:
+   *
+   *   space/xs  4px -> 1      space/lg 16px -> 4      space/3xl 32px -> 8
+   *   space/sm  8px -> 2      space/xl 24px -> 6
+   *   space/md 12px -> 3      space/2xl 25px -> [25px] (metric card padding)
+   */
+
+  --radius-xs: 6px;    /* logo tile, square badge */
+  --radius-sm: 8px;    /* buttons, inputs, icon boxes */
+  --radius-md: 12px;   /* cards, panels, nav bars */
+
+  /* Elevation ------------------------------------------------------------- */
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-surface-subtle);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* One consistent focus ring for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
