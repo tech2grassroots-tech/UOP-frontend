@@ -6,11 +6,15 @@ import { Spinner } from '@/components/ui/spinner'
  * Feature routes get added here as each area is built. Every route is lazy so
  * one heavy screen never slows the first paint of another.
  *
- * `/ui` is the shared component reference - keep it in the app so it can never
- * drift from the kit it documents.
+ * `/`  → marketing landing
+ * `/ui` → shared component reference (kitchen sink)
  */
 const KitchenSinkPage = lazy(() =>
   import('./kitchen-sink').then((module) => ({ default: module.KitchenSinkPage })),
+)
+
+const LandingPage = lazy(() =>
+  import('@/features/landing/page').then((module) => ({ default: module.LandingPage })),
 )
 
 function RouteFallback() {
@@ -22,7 +26,14 @@ function RouteFallback() {
 }
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/ui" replace /> },
+  {
+    path: '/',
+    element: (
+      <Suspense fallback={<RouteFallback />}>
+        <LandingPage />
+      </Suspense>
+    ),
+  },
   {
     path: '/ui',
     element: (
@@ -31,5 +42,5 @@ export const router = createBrowserRouter([
       </Suspense>
     ),
   },
-  { path: '*', element: <Navigate to="/ui" replace /> },
+  { path: '*', element: <Navigate to="/" replace /> },
 ])

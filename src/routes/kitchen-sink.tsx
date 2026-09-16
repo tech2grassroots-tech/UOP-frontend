@@ -324,6 +324,23 @@ export function KitchenSinkPage() {
                 </Button>
               </Spec>
               <Separator />
+              <Spec label="Brand / inverse / on-dark (landing)">
+                <Button variant="brand">Explore</Button>
+                <span className="inline-flex rounded-md bg-brand-dark p-3">
+                  <Button variant="inverse" size="sm">
+                    Start Learning
+                  </Button>
+                </span>
+                <span className="inline-flex rounded-md bg-brand-dark p-3">
+                  <Button variant="on-dark" size="sm">
+                    Talk to an advisor
+                  </Button>
+                </span>
+                <Button variant="primary" size="lg">
+                  Join Now
+                </Button>
+              </Spec>
+              <Separator />
               <Spec label="Destructive">
                 <Button variant="destructive">Suspend Account</Button>
                 <Button variant="destructive" disabled>
