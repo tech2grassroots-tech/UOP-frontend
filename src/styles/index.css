@@ -71,6 +71,15 @@
   --text-label-xs: 0.6875rem;               /* 11 / 500 - eyebrow labels */
   --text-label-xs--line-height: 1rem;       /* 16 */
 
+  /* Sizes used by the Edited-screens page that the Foundations frame does not
+   * define. Added here rather than inlined so screens stay token-driven. */
+  --text-heading-page: 1.75rem;             /* 28 / 700 - screen titles */
+  --text-heading-page--line-height: 2.1875rem;
+  --text-heading-section: 1.125rem;         /* 18 / 600 - section headings */
+  --text-heading-section--line-height: 1.6875rem;
+  --text-body-lg: 0.9375rem;                /* 15 / 400 - screen subtitles */
+  --text-body-lg--line-height: 1.40625rem;
+
   /* 3. Spacing + radius --------------------------------------------------- */
   /* Spacing uses Tailwind's numeric scale, which already lands on the Figma
    * values exactly - no custom names, because `--spacing-sm` would also
@@ -84,6 +93,7 @@
   --radius-xs: 6px;    /* logo tile, square badge */
   --radius-sm: 8px;    /* buttons, inputs, icon boxes */
   --radius-md: 12px;   /* cards, panels, nav bars */
+  --radius-lg: 16px;   /* dashboard cards on the Edited-screens page */
 
   /* Elevation ------------------------------------------------------------- */
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);

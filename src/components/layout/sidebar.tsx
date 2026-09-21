@@ -43,10 +43,10 @@ export function Sidebar({ items, footerItems = [], profile, cta, onLogout, class
           </span>
         )}
         <div className="min-w-0">
-          <p className="truncate text-nav font-bold text-ink">
+          <p className="text-nav leading-tight font-bold text-balance text-ink">
             {profile?.name ?? 'University of Purpose'}
           </p>
-          <p className="truncate text-label-xs text-ink-muted">
+          <p className="pt-0.5 text-label-xs text-ink-muted">
             {profile?.subtitle ?? 'Career-Focused Learning'}
           </p>
         </div>
