@@ -404,6 +404,17 @@ label row and percentage:
 <ProgressRing value={40} size={64} />
 ```
 
+`Progress` has two class hooks and it matters which you use. `className` styles
+the **wrapper**, which holds the optional label row and the track, and is what
+you want for layout. `trackClassName` styles the bar itself. Passing a flex
+utility to the wrong one collapses the bar to zero height, which is silent
+because the element is still in the DOM:
+
+```tsx
+<Progress value={40} className="min-w-0 flex-1" />        {/* correct */}
+<Progress value={40} trackClassName="h-1" />              {/* thinner bar */}
+```
+
 `ProgressRing` carries the `progressbar` role and the aria value attributes.
 
 ### Accordion
@@ -524,6 +535,23 @@ call to action and footer links at the bottom.
 Active items get the `brand-subtle` fill with a brand border and brand text.
 Pass `end: true` on index routes, otherwise `/dashboard` stays active while you
 are on `/dashboard/settings`.
+
+### SiteHeader
+
+Full width header, 60px tall, used by pages that run edge to edge rather than
+sitting inside the sidebar shell. Logo, search field, nav links, notification
+and apps buttons, and a profile button. Course details and enrollment use it.
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `links` | `{ label, to }[]` | Defaults to Explore, Academies, Resources |
+| `showSearch` | `boolean` | Defaults to true |
+| `onSearch` | `(value: string) => void` | Fires on change, debounce in the caller |
+| `onProfileClick` | `() => void` | |
+| `profileLabel` | `string` | Swap to "Sign In" when signed out |
+
+Use `SiteHeader` for public and catalogue pages, `Topbar` plus `Sidebar` for
+signed-in app screens.
 
 ### Topbar
 

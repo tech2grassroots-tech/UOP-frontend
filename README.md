@@ -2,10 +2,26 @@
 
 React + TypeScript frontend for the University of Purpose platform.
 
-Right now this repo holds the **shared component layer** that both frontend
-developers build on. Feature screens get added on top of it.
+It holds the shared component layer that both frontend developers build on, and
+the learner screens built on top of it.
 
-Full component documentation is in [`docs/components.md`](docs/components.md).
+- [`docs/components.md`](docs/components.md) documents every shared component.
+- [`docs/screens.md`](docs/screens.md) documents every screen, its Figma node
+  and its data flow.
+- [`AGENTS.md`](AGENTS.md) is the entry point for coding agents.
+
+## Built so far
+
+| Route | Screen |
+| --- | --- |
+| `/dashboard` | Learner dashboard |
+| `/courses/:slug` | Course details with Overview, Curriculum, Reviews and FAQs |
+| `/courses/:slug/enroll` | Enrollment checkout, card, bank transfer and USSD |
+| (modal) | Sign up and log in |
+| `/ui` | Shared component reference, every component in every state |
+
+Screens are built to the **Edited screens** page of the Figma file, the 1440px
+set. `Page 1` is an older 1280px set kept for reference.
 
 ---
 
@@ -62,6 +78,10 @@ src/
     ui/           Shared component kit, both developers import from here
     layout/       AppShell, Sidebar, Topbar, PageHeader
   features/       Feature screens, one folder per area
+    auth/           Sign up and log in modal, session state
+    courses/        Course details
+    dashboard/      Learner dashboard and its sidebar shell
+    enrollment/     Checkout
   hooks/          Shared hooks
   lib/            cn(), axios instance, query client, formatters
   routes/         Router and the /ui kitchen sink
@@ -124,6 +144,13 @@ All tokens live in one file: `src/styles/index.css`.
 | `text-nav` | 13 / 500, sidebar and nav items |
 | `text-label-sm` | 12 / 600, field labels and badges |
 | `text-label-xs` | 11 / 500, eyebrow labels |
+| `text-heading-page` | 28 / 700, screen titles |
+| `text-heading-section` | 18 / 600, section headings |
+| `text-body-lg` | 15 / 400, screen subtitles |
+
+The last three are not in the Foundations frame. The Edited screens use them,
+so they are defined as tokens rather than inlined as arbitrary values. Same for
+`rounded-lg` at 16px, which the dashboard cards use.
 
 Inter is bundled through `@fontsource-variable/inter`, so there is no Google
 Fonts request at runtime.

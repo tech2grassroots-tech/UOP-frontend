@@ -27,3 +27,11 @@ export function formatDuration(minutes: number): string {
   const rest = minutes % 60
   return rest === 0 ? `${hours} hr` : `${hours} hr ${rest} min`
 }
+
+/** Compact duration used in curriculum rows, e.g. "2h 15m". */
+export function formatDurationShort(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return `${rest}m`
+  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`
+}

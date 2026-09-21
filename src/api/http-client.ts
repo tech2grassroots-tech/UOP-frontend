@@ -2,6 +2,9 @@ import { http } from '@/lib/http'
 import type { UopClient } from './client'
 import type {
   Academy,
+  AuthActionResult,
+  BankTransferDetails,
+  CertificateVerification,
   Assessment,
   AssessmentResult,
   Certificate,
@@ -9,8 +12,13 @@ import type {
   CourseSummary,
   Enrollment,
   LearnerProfile,
+  OrderSummary,
   Paginated,
+  PaymentMethod,
+  PaymentMethodId,
   Programme,
+  PromoCodeResult,
+  UssdBankCode,
 } from './types'
 
 /**
@@ -32,6 +40,14 @@ export const httpClient: UopClient = {
 
   listEnrollments: () => http.get<Enrollment[]>('/me/enrollments').then((r) => r.data),
 
+  listInProgress: () =>
+    http
+      .get<Array<{ course: CourseSummary; enrollment: Enrollment }>>('/me/enrollments/in-progress')
+      .then((r) => r.data),
+
+  listRecommended: () =>
+    http.get<CourseSummary[]>('/me/recommendations').then((r) => r.data),
+
   enroll: (courseId) =>
     http.post<Enrollment>('/me/enrollments', { courseId }).then((r) => r.data),
 
@@ -40,8 +56,8 @@ export const httpClient: UopClient = {
       .post<Enrollment>(`/me/enrollments/${courseId}/lessons/${lessonId}/complete`)
       .then((r) => r.data),
 
-  getAssessment: (courseId) =>
-    http.get<Assessment>(`/courses/${courseId}/assessment`).then((r) => r.data),
+  getAssessment: (courseSlug) =>
+    http.get<Assessment>(`/courses/${courseSlug}/assessment`).then((r) => r.data),
 
   submitAssessment: (assessmentId, answers) =>
     http
@@ -50,9 +66,43 @@ export const httpClient: UopClient = {
 
   listCertificates: () => http.get<Certificate[]>('/me/certificates').then((r) => r.data),
 
+  getCertificate: (id) => http.get<Certificate>(`/me/certificates/${id}`).then((r) => r.data),
+
   verifyCertificate: (code) =>
     http
-      .get<Certificate>(`/certificates/verify/${code}`)
-      .then((r) => r.data)
-      .catch(() => null),
+      .get<CertificateVerification>(`/certificates/verify/${encodeURIComponent(code)}`)
+      .then((r) => r.data),
+
+  /* Password and account ------------------------------------------------- */
+
+  requestPasswordReset: (email) =>
+    http.post<AuthActionResult>('/auth/password/forgot', { email }).then((r) => r.data),
+
+  resetPassword: (token, password) =>
+    http.post<AuthActionResult>('/auth/password/reset', { token, password }).then((r) => r.data),
+
+  verifyEmail: (token) =>
+    http.post<AuthActionResult>('/auth/email/verify', { token }).then((r) => r.data),
+
+  resendVerificationEmail: (email) =>
+    http.post<AuthActionResult>('/auth/email/resend', { email }).then((r) => r.data),
+
+  /* Checkout ------------------------------------------------------------- */
+
+  getOrderSummary: (slug) =>
+    http.get<OrderSummary>(`/courses/${slug}/order`).then((r) => r.data),
+
+  listPaymentMethods: () => http.get<PaymentMethod[]>('/payment-methods').then((r) => r.data),
+
+  getBankTransferDetails: (slug) =>
+    http.get<BankTransferDetails>(`/courses/${slug}/order/bank-transfer`).then((r) => r.data),
+
+  getUssdCodes: (slug) =>
+    http.get<UssdBankCode[]>(`/courses/${slug}/order/ussd`).then((r) => r.data),
+
+  applyPromoCode: (slug, code) =>
+    http.post<PromoCodeResult>(`/courses/${slug}/order/promo`, { code }).then((r) => r.data),
+
+  completeEnrollment: (slug, method: PaymentMethodId) =>
+    http.post<Enrollment>(`/courses/${slug}/order/complete`, { method }).then((r) => r.data),
 }

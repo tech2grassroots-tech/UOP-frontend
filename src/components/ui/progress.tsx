@@ -8,17 +8,25 @@ export interface ProgressProps
   value?: number
   showValue?: boolean
   label?: string
+  /**
+   * `className` styles the wrapper (label row + track), which is what callers
+   * usually want to size or lay out. Use `trackClassName` to style the bar.
+   */
+  trackClassName?: string
 }
 
 /** Linear progress bar - used for course and module completion. */
 export const Progress = forwardRef<
   React.ComponentRef<typeof ProgressPrimitive.Root>,
   ProgressProps
->(function Progress({ className, value = 0, showValue, label, ...props }, ref) {
+>(function Progress(
+  { className, trackClassName, value = 0, showValue, label, ...props },
+  ref,
+) {
   const clamped = Math.min(100, Math.max(0, value))
 
   return (
-    <div className="flex w-full flex-col gap-1">
+    <div className={cn('flex w-full flex-col gap-1', className)}>
       {label || showValue ? (
         <div className="flex items-center justify-between text-label-sm">
           {label ? <span className="text-ink-muted">{label}</span> : <span />}
@@ -28,7 +36,7 @@ export const Progress = forwardRef<
       <ProgressPrimitive.Root
         ref={ref}
         value={clamped}
-        className={cn('h-2 w-full overflow-hidden rounded-full bg-avatar', className)}
+        className={cn('h-2 w-full overflow-hidden rounded-full bg-avatar', trackClassName)}
         {...props}
       >
         <ProgressPrimitive.Indicator
