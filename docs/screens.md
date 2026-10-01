@@ -21,6 +21,8 @@ screens wins.
 | `/dashboard` | Learner dashboard | `148-7631` |
 | `/courses/:slug` | Course details | `148-6469`, `148-6705`, `148-6856`, `148-7007` |
 | `/courses/:slug/enroll` | Enrollment checkout | `148-7158`, `148-7316`, `148-7476` |
+| `/courses/:slug/learn` | Resumes at the first unfinished lesson | `3-3678` |
+| `/courses/:slug/learn/:lessonId` | Lesson player | `3-3678` |
 | (modal) | Sign up and log in | `148-7790` |
 | `/courses/:slug/assessment` | Assessment: intro, quiz, result | none, composed |
 | `/certificates` | Certificate listing | none, composed |
@@ -164,6 +166,58 @@ behind it.
 
 ---
 
+## Course learning
+
+`src/features/learning/lesson-player-page.tsx`
+`src/features/learning/curriculum-rail.tsx`
+
+Figma node `3-3678`. This screen is only drawn on Page 1 at 1280px, while
+everything else we built follows the Edited screens page at 1440px. It is built
+as drawn, using the same tokens, so the two sets still agree on type, colour and
+radius. If the designer redraws it at 1440 the layout numbers are the only thing
+that needs to move.
+
+Three columns: the learner sidebar, the lesson column, and a 372px curriculum
+rail. `LearnerShell` grew an `aside` prop for this, which drops the 933px content
+cap and puts the rail beside the content from `xl` up. Below `xl` the rail stacks
+underneath the lesson, which keeps the whole curriculum reachable on a phone
+without a drawer.
+
+**Two routes, one page.** `/courses/:slug/learn` carries no lesson id. It waits
+for the player payload and replaces itself with `currentLessonId`, which the API
+defines as the first lesson the learner has not finished. That is what
+"Continue Learning" on the dashboard points at, so the dashboard never has to
+know which lesson anyone is up to. `/courses/:slug/learn/:lessonId` plays one
+lesson, and is what the rail and the Prev/Next buttons link to, so every lesson
+is linkable and the back button works.
+
+**Data.** `useCoursePlayer(slug)` returns the whole curriculum plus progress and
+`currentLessonId`. `useLesson(slug, lessonId)` returns the lesson body,
+resources and its neighbours. Two calls rather than one so moving between
+lessons refetches the small payload and leaves the rail alone.
+`useCompleteLesson(courseId, slug)` invalidates enrollments, in-progress, the
+player and the lesson, which is what makes the rail tick over and the progress
+bar move without a reload.
+
+**Lesson states in the rail**, exactly as drawn: complete is a filled check with
+the title struck through, current is a play icon with a brand left border and a
+tinted row reading "Playing", locked is a lock icon on a disabled button. The
+mock locks a lesson until its predecessor is complete. If the real API decides
+locking differently, it sets `isLocked` and nothing here changes.
+
+### Product decisions made here, please confirm
+
+| Decision | What it does now |
+| --- | --- |
+| Video | There are no media URLs in the API yet. The poster and play button are real, and pressing play mounts a `<video>` only when `videoUrl` is set, otherwise it says the video is not uploaded. Swapping in a hosted player later touches one component |
+| Mark as Complete | Marks the lesson, then moves to the next one. It is disabled once the lesson is complete, so progress cannot be double counted |
+| Lesson locking | Locked until the previous lesson is complete. Decided in the API, not the page |
+| Discussion tab | Drawn in the design, empty state for now. There is no community service to call |
+| My Notes tab | Drawn in the design. The textarea works but notes stay on the device until there is a notes endpoint |
+| Filter icon in the rail | Drawn with no behaviour attached. It toggles between all modules and modules with lessons still to do |
+
+---
+
 ## Assessment
 
 `src/features/assessment/assessment-page.tsx`
@@ -253,7 +307,6 @@ All three share `auth-layout.tsx`.
 Designed and unblocked:
 
 - Course discovery and listing
-- Course learning and the lesson interface, 1280px only so far
 - My portfolio, 1280px only so far
 
 Still nothing built, and no design:

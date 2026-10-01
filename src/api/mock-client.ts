@@ -8,9 +8,11 @@ import type {
   Certificate,
   CertificateVerification,
   CourseDetail,
+  CoursePlayer,
   CourseSummary,
   Enrollment,
   LearnerProfile,
+  LessonDetail,
   Module,
   OrderSummary,
   Paginated,
@@ -168,6 +170,32 @@ const modules: Module[] = [
     ],
   },
 ]
+
+/** Lesson ids in course order, used for prev/next and progress. */
+const lessonOrder = modules.flatMap((module) => module.lessons.map((lesson) => lesson.id))
+
+const lessonBodies: Record<string, string> = {
+  les_1:
+    'In this lesson we explore the critical balance between what users want and what the business needs. You will learn how to identify the overlapping areas where real strategy lives, and how to use simple frameworks to align stakeholder expectations with what research actually found.',
+  les_2:
+    'Connectivity, device cost and data pricing shape what people can actually use. We walk through the constraints that matter and how to turn each one into a concrete design decision rather than a caveat in a slide deck.',
+  les_3:
+    'The Next Billion Users are not a single audience. This lesson maps the segments, their contexts and the assumptions that most product teams get wrong on the first pass.',
+  les_4: 'A short checkpoint on everything covered in this module.',
+  les_5:
+    'Recruiting is where most field research quietly fails. We cover screening, incentives that do not distort your sample, and how to find participants when there is no panel to buy.',
+}
+
+const lessonResources: Record<string, LessonDetail['resources']> = {
+  les_1: [
+    { id: 'r1', label: 'Lesson slides', sizeLabel: 'PDF, 2.4 MB', url: '#' },
+    { id: 'r2', label: 'Strategy canvas template', sizeLabel: 'FIG', url: '#' },
+  ],
+  les_2: [{ id: 'r3', label: 'Constraint checklist', sizeLabel: 'PDF, 480 KB', url: '#' }],
+}
+
+/** Mutable so completing a lesson in a dev session sticks until reload. */
+const completedLessons = new Set<string>(['les_1'])
 
 const courseDetail: CourseDetail = {
   ...courses[0],
@@ -443,6 +471,70 @@ export const mockClient: UopClient = {
 
   listRecommended: () => delay(courses.slice(1, 4)),
 
+  getCoursePlayer: (courseSlug) => {
+    if (courseSlug !== courseDetail.slug) return notFound('Course')
+
+    const playerModules = modules.map((module) => ({
+      id: module.id,
+      title: module.title,
+      lessons: module.lessons.map((lesson, index) => {
+        const position = lessonOrder.indexOf(lesson.id)
+        const previousId = lessonOrder[position - 1]
+        return {
+          ...lesson,
+          order: index + 1,
+          isComplete: completedLessons.has(lesson.id),
+          // Open the first lesson, and anything whose predecessor is done.
+          isLocked: position > 0 && !completedLessons.has(previousId),
+        }
+      }),
+    }))
+
+    const completedCount = lessonOrder.filter((id) => completedLessons.has(id)).length
+    const currentLessonId =
+      lessonOrder.find((id) => !completedLessons.has(id)) ?? lessonOrder[lessonOrder.length - 1]
+
+    return delay({
+      courseId: courseDetail.id,
+      courseSlug: courseDetail.slug,
+      courseTitle: courseDetail.title,
+      modules: playerModules,
+      progress: Math.round((completedCount / lessonOrder.length) * 100),
+      lessonCount: lessonOrder.length,
+      completedCount,
+      currentLessonId,
+    } satisfies CoursePlayer)
+  },
+
+  getLesson: (courseSlug, lessonId) => {
+    if (courseSlug !== courseDetail.slug) return notFound('Course')
+    const module = modules.find((item) =>
+      item.lessons.some((lesson) => lesson.id === lessonId),
+    )
+    const lesson = module?.lessons.find((item) => item.id === lessonId)
+    if (!module || !lesson) return notFound('Lesson')
+
+    const position = lessonOrder.indexOf(lesson.id)
+
+    return delay({
+      ...lesson,
+      isComplete: completedLessons.has(lesson.id),
+      order: module.lessons.findIndex((item) => item.id === lesson.id) + 1,
+      isLocked: position > 0 && !completedLessons.has(lessonOrder[position - 1]),
+      moduleId: module.id,
+      moduleTitle: module.title,
+      courseSlug: courseDetail.slug,
+      courseTitle: courseDetail.title,
+      indexInCourse: position + 1,
+      lessonCount: lessonOrder.length,
+      posterUrl: courseDetail.heroImageUrl,
+      body: lessonBodies[lesson.id] ?? lessonBodies.les_1,
+      resources: lessonResources[lesson.id] ?? [],
+      previousLessonId: lessonOrder[position - 1],
+      nextLessonId: lessonOrder[position + 1],
+    } satisfies LessonDetail)
+  },
+
   enroll: (courseId) =>
     delay({
       courseId,
@@ -451,12 +543,14 @@ export const mockClient: UopClient = {
       enrolledAt: new Date().toISOString(),
     } satisfies Enrollment),
 
-  completeLesson: (courseId) => {
+  completeLesson: (courseId, lessonId) => {
+    completedLessons.add(lessonId)
     const existing = enrollments.find((item) => item.courseId === courseId)
+    const completedCount = lessonOrder.filter((id) => completedLessons.has(id)).length
     return delay({
       courseId,
-      status: 'in-progress',
-      progress: Math.min(100, (existing?.progress ?? 0) + 10),
+      status: completedCount === lessonOrder.length ? 'completed' : 'in-progress',
+      progress: Math.round((completedCount / lessonOrder.length) * 100),
       enrolledAt: existing?.enrolledAt ?? new Date().toISOString(),
     } satisfies Enrollment)
   },

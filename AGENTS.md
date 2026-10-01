@@ -59,6 +59,8 @@ src/
     ui/             Shared kit, both developers import from here
     layout/         AppShell, Sidebar, Topbar, SiteHeader, PageHeader
   features/<area>/  Screens. One folder per area, no cross-feature imports
+                    auth, dashboard, courses, enrollment, learning,
+                    assessment, certificates
   hooks/            Shared hooks
   lib/              cn(), axios instance, query client, formatters
   routes/router.tsx Route table, every route lazy loaded
@@ -104,7 +106,12 @@ it to `components` or `lib`.
 - **`Progress` takes `className` for its wrapper and `trackClassName` for the
   bar.** Passing `flex-1` to the wrong one collapses the bar to zero height.
 - **The design file has two pages.** `Page 1` is an older 1280px set, `Edited
-  screens` is the current 1440px set. Build to Edited screens.
+  screens` is the current 1440px set. Build to Edited screens. Course learning
+  (`3-3678`) and portfolio only exist on Page 1, so they are built at 1280 with
+  the same tokens until someone redraws them.
+- **Effects that call setState trip oxlint.** `react(set-state-in-effect)` is on.
+  Reset per-item state with a `key` on the component instead, which is how the
+  lesson player resets its video stage between lessons.
 - **Auth is a modal, not routes.** There is no `/login` or `/signup`. See
   `src/features/auth/auth-modal.tsx`.
 

@@ -9,9 +9,11 @@ import type {
   AssessmentResult,
   Certificate,
   CourseDetail,
+  CoursePlayer,
   CourseSummary,
   Enrollment,
   LearnerProfile,
+  LessonDetail,
   OrderSummary,
   Paginated,
   PaymentMethod,
@@ -50,6 +52,12 @@ export const httpClient: UopClient = {
 
   enroll: (courseId) =>
     http.post<Enrollment>('/me/enrollments', { courseId }).then((r) => r.data),
+
+  getCoursePlayer: (courseSlug) =>
+    http.get<CoursePlayer>(`/courses/${courseSlug}/player`).then((r) => r.data),
+
+  getLesson: (courseSlug, lessonId) =>
+    http.get<LessonDetail>(`/courses/${courseSlug}/lessons/${lessonId}`).then((r) => r.data),
 
   completeLesson: (courseId, lessonId) =>
     http

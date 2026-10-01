@@ -570,6 +570,18 @@ the left side, so page titles go there.
 Breadcrumbs, `heading-2xl` title, optional description, right aligned actions.
 Put this at the top of every page body so headings stay consistent.
 
+### LearnerShell
+
+Lives in `src/features/dashboard/learner-shell.tsx` rather than `components/`
+because it owns the learner nav items. Sidebar plus a content column capped at
+933px, which is the Edited-screens measurement.
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `children` | `ReactNode` | The page body |
+| `aside` | `ReactNode` | A right rail, e.g. the lesson player's curriculum. Drops the content cap and sits beside the content from `xl` up, stacking underneath below that |
+| `contentClassName` | `string` | Overrides the 933px cap. Ignored when `aside` is set |
+
 ---
 
 ## Adding a component

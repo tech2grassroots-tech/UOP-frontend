@@ -21,6 +21,10 @@ const CourseDetailsPage = lazyRoute(
   () => import('@/features/courses/course-details-page'),
   'CourseDetailsPage',
 )
+const LessonPlayerPage = lazyRoute(
+  () => import('@/features/learning/lesson-player-page'),
+  'LessonPlayerPage',
+)
 const EnrollPage = lazyRoute(() => import('@/features/enrollment/enroll-page'), 'EnrollPage')
 const AssessmentPage = lazyRoute(
   () => import('@/features/assessment/assessment-page'),
@@ -68,6 +72,9 @@ export const router = createBrowserRouter([
   { path: '/dashboard', element: page(<DashboardPage />) },
   { path: '/courses/:slug', element: page(<CourseDetailsPage />) },
   { path: '/courses/:slug/enroll', element: page(<EnrollPage />) },
+  // No lesson in the URL means "pick up where I left off" - the page redirects.
+  { path: '/courses/:slug/learn', element: page(<LessonPlayerPage />) },
+  { path: '/courses/:slug/learn/:lessonId', element: page(<LessonPlayerPage />) },
   { path: '/courses/:slug/assessment', element: page(<AssessmentPage />) },
 
   { path: '/certificates', element: page(<CertificatesPage />) },
