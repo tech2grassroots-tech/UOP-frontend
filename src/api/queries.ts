@@ -21,6 +21,8 @@ export const queryKeys = {
   bankTransfer: (slug: string) => ['order', slug, 'bank-transfer'] as const,
   ussd: (slug: string) => ['order', slug, 'ussd'] as const,
   certificate: (id: string) => ['certificate', id] as const,
+  player: (slug: string) => ['player', slug] as const,
+  lesson: (slug: string, lessonId: string) => ['lesson', slug, lessonId] as const,
 }
 
 export function useProfile() {
@@ -56,6 +58,22 @@ export function useEnrollments() {
   return useQuery({
     queryKey: queryKeys.enrollments,
     queryFn: async () => (await getClient()).listEnrollments(),
+  })
+}
+
+export function useCoursePlayer(courseSlug: string) {
+  return useQuery({
+    queryKey: queryKeys.player(courseSlug),
+    queryFn: async () => (await getClient()).getCoursePlayer(courseSlug),
+    enabled: Boolean(courseSlug),
+  })
+}
+
+export function useLesson(courseSlug: string, lessonId: string) {
+  return useQuery({
+    queryKey: queryKeys.lesson(courseSlug, lessonId),
+    queryFn: async () => (await getClient()).getLesson(courseSlug, lessonId),
+    enabled: Boolean(courseSlug && lessonId),
   })
 }
 
@@ -135,11 +153,18 @@ export function useEnroll() {
   })
 }
 
-export function useCompleteLesson(courseId: string) {
+export function useCompleteLesson(courseId: string, courseSlug?: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async (lessonId: string) => (await getClient()).completeLesson(courseId, lessonId),
-    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.enrollments }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: queryKeys.enrollments })
+      client.invalidateQueries({ queryKey: queryKeys.inProgress })
+      if (courseSlug) {
+        client.invalidateQueries({ queryKey: queryKeys.player(courseSlug) })
+        client.invalidateQueries({ queryKey: ['lesson', courseSlug] })
+      }
+    },
   })
 }
 

@@ -31,6 +31,11 @@ const CourseDetailsPage = lazyRoute(
   'CourseDetailsPage',
 )
 
+const LessonPlayerPage = lazyRoute(
+  () => import('@/features/learning/lesson-player-page'),
+  'LessonPlayerPage',
+)
+
 const EnrollPage = lazyRoute(
   () => import('@/features/enrollment/enroll-page'),
   'EnrollPage',
@@ -91,6 +96,8 @@ export const router = createBrowserRouter([
   { path: '/dashboard', element: page(<DashboardPage />) },
   { path: '/courses/:slug', element: page(<CourseDetailsPage />) },
   { path: '/courses/:slug/enroll', element: page(<EnrollPage />) },
+  { path: '/courses/:slug/learn', element: page(<LessonPlayerPage />) },
+  { path: '/courses/:slug/learn/:lessonId', element: page(<LessonPlayerPage />) },
   { path: '/courses/:slug/assessment', element: page(<AssessmentPage />) },
 
   // Certificates

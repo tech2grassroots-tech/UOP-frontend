@@ -7,9 +7,11 @@ import type {
   Certificate,
   CertificateVerification,
   CourseDetail,
+  CoursePlayer,
   CourseSummary,
   Enrollment,
   LearnerProfile,
+  LessonDetail,
   OrderSummary,
   Paginated,
   PaymentMethod,
@@ -41,6 +43,10 @@ export interface UopClient {
   listInProgress(): Promise<Array<{ course: CourseSummary; enrollment: Enrollment }>>
   listRecommended(): Promise<CourseSummary[]>
   enroll(courseId: string): Promise<Enrollment>
+
+  /* Lesson player ------------------------------------------------------- */
+  getCoursePlayer(courseSlug: string): Promise<CoursePlayer>
+  getLesson(courseSlug: string, lessonId: string): Promise<LessonDetail>
 
   /* Checkout ------------------------------------------------------------- */
   getOrderSummary(slug: string): Promise<OrderSummary>

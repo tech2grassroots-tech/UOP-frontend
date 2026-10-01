@@ -63,12 +63,60 @@ export interface Instructor {
   avatarUrl?: string
 }
 
+export type LessonType = 'video' | 'reading' | 'quiz'
+
 export interface Lesson {
   id: string
   title: string
   durationMinutes: number
-  type: 'video' | 'reading' | 'quiz'
+  type: LessonType
   isComplete: boolean
+  /** Position within its module, 1-based. */
+  order?: number
+  /** Locked until the previous lesson is complete. */
+  isLocked?: boolean
+}
+
+export interface LessonResource {
+  id: string
+  label: string
+  sizeLabel?: string
+  url: string
+}
+
+export interface LessonDetail extends Lesson {
+  moduleId: string
+  moduleTitle: string
+  courseSlug: string
+  courseTitle: string
+  /** Position in the whole course, 1-based, for "Lesson 2 of 15". */
+  indexInCourse: number
+  lessonCount: number
+  videoUrl?: string
+  posterUrl?: string
+  body: string
+  resources: LessonResource[]
+  previousLessonId?: string
+  nextLessonId?: string
+}
+
+export interface PlayerModule {
+  id: string
+  title: string
+  lessons: Lesson[]
+}
+
+/** Everything the lesson player's curriculum rail and progress bar need. */
+export interface CoursePlayer {
+  courseId: string
+  courseSlug: string
+  courseTitle: string
+  modules: PlayerModule[]
+  /** 0-100 */
+  progress: number
+  lessonCount: number
+  completedCount: number
+  currentLessonId: string
 }
 
 export interface Module {

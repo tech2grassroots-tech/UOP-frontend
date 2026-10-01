@@ -137,7 +137,8 @@ export function DashboardPage() {
                   </div>
 
                   <Button asChild className="shrink-0">
-                    <Link to={`/courses/${course.slug}`}>
+                    {/* /learn with no lesson resolves to the first unfinished one. */}
+                    <Link to={`/courses/${course.slug}/learn`}>
                       {enrollment.progress > 0 ? 'Continue Learning' : 'Start Learning'}
                     </Link>
                   </Button>
