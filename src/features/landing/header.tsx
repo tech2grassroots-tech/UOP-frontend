@@ -153,7 +153,7 @@ export function LandingHeader() {
           className="flex min-w-0 items-center gap-2 rounded-sm transition-opacity hover:opacity-80 active:opacity-70"
         >
           <img src="/landing/logo.svg" alt="" className="size-[22px] shrink-0" />
-          <span className="truncate text-[15px] font-bold leading-[22.5px] text-ink">UOP Portal</span>
+          <span className="truncate text-[15px] font-bold leading-[22.5px] text-ink">UOP Academy</span>
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
@@ -273,7 +273,7 @@ export function LandingHeader() {
                   className="flex items-center gap-2"
                 >
                   <img src="/landing/logo.svg" alt="" className="size-[22px]" />
-                  <span className="text-[15px] font-bold text-ink">UOP Portal</span>
+                  <span className="text-[15px] font-bold text-ink">UOP Academy</span>
                 </Link>
                 <Button
                   variant="ghost"

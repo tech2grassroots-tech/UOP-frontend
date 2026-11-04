@@ -12,7 +12,7 @@ export function LandingFooter() {
       <div className="mx-auto flex max-w-[1060px] flex-col items-start gap-5 px-4 py-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-10 lg:px-0">
         <Link to="/" className="flex items-center gap-2">
           <img src="/landing/logo.svg" alt="" className="size-5 brightness-0 invert" />
-          <span className="text-[15px] font-bold">UOP Portal</span>
+          <span className="text-[15px] font-bold">UOP Academy</span>
         </Link>
 
         <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Footer">
