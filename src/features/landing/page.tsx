@@ -500,91 +500,240 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="waitlist" className="mx-auto max-w-[1060px] px-4 py-6 sm:px-6 sm:py-8 lg:px-0">
-          <div className="grid gap-6 overflow-hidden rounded-[24px] border border-border bg-surface p-5 shadow-card sm:p-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
-            <div className="space-y-4">
-              <span className="inline-flex items-center rounded-full border border-brand/18 bg-brand-subtle px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2px] text-brand">
-                Join the UOP Academy waitlist
-              </span>
-              <h2 className="text-[26px] font-bold leading-8 text-ink sm:text-[32px] sm:leading-10">
-                Be the first to know when UOP opens in January 2027.
-              </h2>
-              <p className="text-[15px] leading-6 text-ink-muted sm:text-[16px]">
-                Leave your details to receive launch updates, early access information, and invitations
-                to the first community conversations.
-              </p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-border bg-surface-subtle p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2px] text-ink-muted">Phase</p>
-                  <p className="mt-1 text-[16px] font-bold text-ink">Launch</p>
+        <section id="waitlist" className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6 sm:py-10 lg:px-0">
+          <div className="overflow-hidden rounded-[28px] border border-[#dfe5f1] bg-[#f7f9fc] p-5 shadow-[0_18px_45px_-32px_rgba(15,23,42,0.28)] sm:p-8 lg:p-10">
+            <div className="mb-8 flex flex-col gap-4 border-b border-[#e3e8f2] pb-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-[680px]">
+                <span className="inline-flex items-center rounded-full border border-[#dfe7f7] bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#1c4ec5]">
+                  UOP Founding Community
+                </span>
+                <h2 className="mt-4 text-[30px] font-bold leading-[1.05] tracking-[-0.05em] text-[#0b1422] sm:text-[40px] lg:text-[48px]">
+                  Be Among the First to Build the Future.
+                </h2>
+              </div>
+              <div className="rounded-2xl border border-[#dfe5f1] bg-white px-4 py-3 text-sm text-[#4b5868] shadow-[0_8px_20px_-20px_rgba(15,23,42,0.3)]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#64748b]">
+                  Launching
                 </div>
-                <div className="rounded-2xl border border-border bg-surface-subtle p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2px] text-ink-muted">Window</p>
-                  <p className="mt-1 text-[16px] font-bold text-ink">Jan 2027</p>
-                </div>
-                <div className="rounded-2xl border border-border bg-surface-subtle p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2px] text-ink-muted">Status</p>
-                  <p className="mt-1 text-[16px] font-bold text-ink">Open</p>
+                <div className="mt-1 text-[20px] font-bold tracking-[-0.04em] text-[#0d1728]">
+                  January 2027
                 </div>
               </div>
             </div>
 
             <form
+              id="waitlist-form"
               action="https://formspree.io/f/meaanake"
               method="POST"
               onSubmit={handleWaitlistSubmit}
-              className="rounded-[20px] border border-border bg-surface-subtle p-4 sm:p-5"
+              className="space-y-6"
             >
-              <div className="space-y-4">
-                <div>
-                  <label htmlFor="waitlist-name" className="mb-1.5 block text-[12px] font-semibold text-ink">
-                    Full name
-                  </label>
-                  <input
-                    id="waitlist-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    required
-                    placeholder="Your name"
-                    className="h-[42px] w-full rounded-sm border border-border bg-surface px-3 text-[14px] text-ink placeholder:text-border outline-none transition-shadow focus-visible:shadow-[0_0_0_3px_rgba(49,107,243,0.12)]"
-                  />
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="space-y-6 rounded-[22px] border border-[#e3e8f1] bg-white p-4 sm:p-5">
+                  <div>
+                    <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                      1. Which best describes you?
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {['Student / young professional', 'Teacher / school leader', 'Professional / entrepreneur', 'Organization / potential partner'].map((option) => (
+                        <label key={option} className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f9fafc] px-3 py-2.5 text-[14px] text-[#223043]">
+                          <input type="radio" name="best_describes_you" value={option} className="h-4 w-4 accent-[#1d4cc7]" />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                      2. What stage are you currently in?
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {['Secondary school', 'University / tertiary institution', 'Graduate / job seeker', 'Working professional / entrepreneur', 'Educator / parent / other'].map((option) => (
+                        <label key={option} className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f9fafc] px-3 py-2.5 text-[14px] text-[#223043]">
+                          <input type="radio" name="current_stage" value={option} className="h-4 w-4 accent-[#1d4cc7]" />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                      3. What are your biggest development challenges? (Select up to 2)
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {['Career direction', 'Skills gap', 'Confidence / self-belief', 'Access to mentors', 'Finding opportunities', 'Digital / AI skills', 'Funding / affordability', 'Other'].map((option) => (
+                        <label key={option} className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f9fafc] px-3 py-2.5 text-[14px] text-[#223043]">
+                          <input type="checkbox" name="development_challenges" value={option} className="h-4 w-4 accent-[#1d4cc7]" />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                      4. How serious is your biggest challenge?
+                    </p>
+                    <div className="space-y-2">
+                      {['Minor — I can manage it', 'Moderate — it sometimes holds me back', 'Serious — it regularly limits my progress'].map((option) => (
+                        <label key={option} className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f9fafc] px-3 py-2.5 text-[14px] text-[#223043]">
+                          <input type="radio" name="challenge_seriousness" value={option} className="h-4 w-4 accent-[#1d4cc7]" />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
-                <div>
-                  <label htmlFor="waitlist-email" className="mb-1.5 block text-[12px] font-semibold text-ink">
-                    Email address
-                  </label>
-                  <input
-                    id="waitlist-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    placeholder="you@example.com"
-                    className="h-[42px] w-full rounded-sm border border-border bg-surface px-3 text-[14px] text-ink placeholder:text-border outline-none transition-shadow focus-visible:shadow-[0_0_0_3px_rgba(49,107,243,0.12)]"
-                  />
+                <div className="space-y-6 rounded-[22px] border border-[#e3e8f1] bg-white p-4 sm:p-5">
+                  <div>
+                    <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                      5. Where do you currently get learning, career guidance or opportunities?
+                    </p>
+                    <div className="grid gap-2">
+                      {['YouTube / social media', 'Online course platforms', 'School / university', 'Mentors / personal networks', "I don't have a reliable source"].map((option) => (
+                        <label key={option} className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f9fafc] px-3 py-2.5 text-[14px] text-[#223043]">
+                          <input type="radio" name="learning_source" value={option} className="h-4 w-4 accent-[#1d4cc7]" />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                      6. Which UOP benefit would be most valuable to you?
+                    </p>
+                    <div className="grid gap-2">
+                      {['Discovering my purpose and career path', 'Practical skills and innovation projects', 'Access to experienced global mentors', 'Personalized scholarships, jobs and opportunities', 'AI learning support and growth tracking'].map((option) => (
+                        <label key={option} className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f9fafc] px-3 py-2.5 text-[14px] text-[#223043]">
+                          <input type="radio" name="most_valuable_benefit" value={option} className="h-4 w-4 accent-[#1d4cc7]" />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                      7. What payment arrangement would make participation possible?
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {['Free or fully sponsored', 'Affordable pay-per-course', 'Low monthly subscription', 'School / employer-sponsored', 'Not sure yet'].map((option) => (
+                        <label key={option} className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f9fafc] px-3 py-2.5 text-[14px] text-[#223043]">
+                          <input type="radio" name="payment_arrangement" value={option} className="h-4 w-4 accent-[#1d4cc7]" />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                      8. How would you like to be involved? (Select all that apply)
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {['Learn as a student', 'Mentor or guide others', 'Join the community', 'Partner with UOP', 'Refer a learner', 'Support scholarships'].map((option) => (
+                        <label key={option} className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-[#f9fafc] px-3 py-2.5 text-[14px] text-[#223043]">
+                          <input type="checkbox" name="involvement" value={option} className="h-4 w-4 accent-[#1d4cc7]" />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-[22px] border border-[#e1e7f0] bg-white p-4 sm:p-5">
+                <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                  9. Your basic details
+                </p>
+                <div className="grid gap-4 md:grid-cols-3">
+                  <div className="md:col-span-1">
+                    <label htmlFor="waitlist-name" className="mb-1.5 block text-[12px] font-semibold text-[#1d2430]">
+                      Full name
+                    </label>
+                    <input
+                      id="waitlist-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      required
+                      placeholder="Full name"
+                      className="h-[44px] w-full rounded-xl border border-[#dfe5f1] bg-[#f8fafc] px-3 text-[14px] text-[#1c2431] placeholder:text-[#8a94a6] outline-none transition-shadow focus-visible:shadow-[0_0_0_3px_rgba(29,76,199,0.12)]"
+                    />
+                  </div>
+
+                  <div className="md:col-span-1">
+                    <label htmlFor="waitlist-email" className="mb-1.5 block text-[12px] font-semibold text-[#1d2430]">
+                      Email address
+                    </label>
+                    <input
+                      id="waitlist-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      placeholder="Email address"
+                      className="h-[44px] w-full rounded-xl border border-[#dfe5f1] bg-[#f8fafc] px-3 text-[14px] text-[#1c2431] placeholder:text-[#8a94a6] outline-none transition-shadow focus-visible:shadow-[0_0_0_3px_rgba(29,76,199,0.12)]"
+                    />
+                  </div>
+
+                  <div className="md:col-span-1">
+                    <label htmlFor="waitlist-location" className="mb-1.5 block text-[12px] font-semibold text-[#1d2430]">
+                      City, state and country
+                    </label>
+                    <input
+                      id="waitlist-location"
+                      name="location"
+                      type="text"
+                      placeholder="City, state and country"
+                      className="h-[44px] w-full rounded-xl border border-[#dfe5f1] bg-[#f8fafc] px-3 text-[14px] text-[#1c2431] placeholder:text-[#8a94a6] outline-none transition-shadow focus-visible:shadow-[0_0_0_3px_rgba(29,76,199,0.12)]"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label htmlFor="waitlist-interest" className="mb-1.5 block text-[12px] font-semibold text-ink">
-                    What are you most excited about?
-                  </label>
-                  <textarea
-                    id="waitlist-interest"
-                    name="interest"
-                    rows={4}
-                    placeholder="Community, resources, learning tracks, partnerships..."
-                    className="w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-[14px] text-ink placeholder:text-border outline-none transition-shadow focus-visible:shadow-[0_0_0_3px_rgba(49,107,243,0.12)]"
-                  />
+                <div className="mt-4 flex items-center gap-2 text-[14px] text-[#223043]">
+                  <input id="under18" name="under_18" type="checkbox" className="h-4 w-4 accent-[#1d4cc7]" />
+                  <label htmlFor="under18">I am under 18 years old</label>
                 </div>
+              </div>
 
-                <input type="hidden" name="_subject" value="UOP Academy waitlist signup" />
-                <input type="hidden" name="_template" value="table" />
+              <div className="rounded-[22px] border border-[#e1e7f0] bg-white p-4 sm:p-5">
+                <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#586a80]">
+                  10. In one sentence, what would make UOP truly valuable to you?
+                </p>
+                <textarea
+                  name="valuable_sentence"
+                  rows={4}
+                  placeholder="I wish there was a platform that could help me..."
+                  className="w-full rounded-xl border border-[#dfe5f1] bg-[#f8fafc] px-3 py-2.5 text-[14px] text-[#1c2431] placeholder:text-[#8a94a6] outline-none transition-shadow focus-visible:shadow-[0_0_0_3px_rgba(29,76,199,0.12)]"
+                />
 
-                <Button type="submit" variant="brand" size="lg" className="w-full rounded-[10px]">
-                  Join the waitlist
-                </Button>
+                <div className="mt-4 space-y-3 text-[14px] text-[#223043]">
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" name="privacy_consent" className="mt-1 h-4 w-4 accent-[#1d4cc7]" />
+                    <span>
+                      I agree that UOP may use my responses for programme research and contact me about my selected interest, subject to its privacy notice.
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" name="future_updates" className="mt-1 h-4 w-4 accent-[#1d4cc7]" />
+                    <span>Send me future UOP programme updates.</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 border-t border-[#e3e8f2] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <input type="hidden" name="_subject" value="UOP Academy founding community waitlist" />
+                  <input type="hidden" name="_template" value="table" />
+                  <Button type="submit" variant="brand" size="lg" className="w-full rounded-[12px] sm:w-auto">
+                    Join the community
+                  </Button>
+                </div>
               </div>
             </form>
           </div>
