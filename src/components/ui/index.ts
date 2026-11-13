@@ -1,0 +1,42 @@
+/**
+ * Shared UI kit - the single import surface for every screen.
+ *
+ *   import { Button, Card, EmptyState } from '@/components/ui'
+ *
+ * Nothing here is feature-specific. If a screen needs a new variant, add it to
+ * the component below rather than forking a copy into a feature folder.
+ */
+export * from './accordion'
+export * from './alert'
+export * from './avatar'
+export * from './badge'
+export * from './breadcrumb'
+export * from './button'
+export * from './card'
+export * from './checkbox'
+export * from './content-card'
+export * from './dialog'
+export * from './dropdown-menu'
+export * from './empty-state'
+export * from './error-state'
+export * from './field'
+export * from './icon-box'
+export * from './input'
+export * from './label'
+export * from './metric-card'
+export * from './pagination'
+export * from './password-input'
+export * from './progress'
+export * from './radio-group'
+export * from './search-input'
+export * from './select'
+export * from './separator'
+export * from './skeleton'
+export * from './spinner'
+export * from './stepper'
+export * from './switch'
+export * from './table'
+export * from './tabs'
+export * from './textarea'
+export * from './toast'
+export * from './tooltip'
