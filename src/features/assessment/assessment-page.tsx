@@ -1,6 +1,6 @@
 import { AlertTriangle, ArrowLeft, ArrowRight, Award, Check, Clock, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import {
   Alert,
   Badge,
@@ -24,6 +24,7 @@ import {
 } from '@/components/ui'
 import { SiteHeader } from '@/components/layout'
 import { cn } from '@/lib/cn'
+import { errorMessage, isApiError } from '@/lib/http'
 import { formatDurationShort } from '@/lib/format'
 import { useAssessment, useSubmitAssessment } from '@/api/queries'
 import type { Assessment, AssessmentResult } from '@/api/types'
@@ -78,21 +79,35 @@ function Intro({
         ))}
       </dl>
 
-      {remaining <= 0 ? (
-        <div className="pt-6">
-          <Alert variant="danger" title="No attempts left">
-            You have used all {assessment.maxAttempts} attempts. Contact your mentor to request a
-            reset.
-          </Alert>
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-3 pt-6">
-          <Button onClick={onStart}>Start assessment</Button>
-          <Button asChild variant="secondary">
-            <Link to={`/courses/${assessment.courseSlug}`}>Back to course</Link>
-          </Button>
-        </div>
-      )}
+      {assessment.passed ? (
+  <div className="pt-6">
+    <Alert variant="info" title="Assessment already passed">
+      You have already passed this assessment. You cannot take it again.
+    </Alert>
+    <div className="pt-4">
+      <Button asChild>
+        <Link to="/certificates">
+          <Award aria-hidden />
+          View certificates
+        </Link>
+      </Button>
+    </div>
+  </div>
+) : remaining <= 0 ? (
+  <div className="pt-6">
+    <Alert variant="danger" title="No attempts left">
+      You have used all {assessment.maxAttempts} attempts. Contact your mentor to request a
+      reset.
+    </Alert>
+  </div>
+) : (
+  <div className="flex flex-wrap gap-3 pt-6">
+    <Button onClick={onStart}>Start assessment</Button>
+    <Button asChild variant="secondary">
+      <Link to={`/courses/${assessment.courseSlug}`}>Back to course</Link>
+    </Button>
+  </div>
+)}
     </Card>
   )
 }
@@ -103,11 +118,13 @@ function Quiz({
   setAnswers,
   onSubmit,
   isSubmitting,
+  errorMessage,
 }: {
   assessment: Assessment
   answers: Record<string, string>
   setAnswers: React.Dispatch<React.SetStateAction<Record<string, string>>>
   onSubmit: () => void
+  errorMessage: string | null
   isSubmitting: boolean
 }) {
   const [index, setIndex] = useState(0)
@@ -121,6 +138,11 @@ function Quiz({
 
   return (
     <div className="flex flex-col gap-5">
+      {errorMessage ? (
+  <Alert variant="danger" title="Submission failed">
+    {errorMessage}
+  </Alert>
+) : null}
       <Card className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-label-sm font-semibold text-ink">
@@ -347,7 +369,7 @@ function Result({
 
 export function AssessmentPage() {
   const { slug = '' } = useParams()
-  const navigate = useNavigate()
+  const [submissionError, setSubmissionError] = useState<string | null>(null)
   const [phase, setPhase] = useState<Phase>('intro')
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [result, setResult] = useState<AssessmentResult | null>(null)
@@ -355,14 +377,13 @@ export function AssessmentPage() {
   const { data: assessment, isLoading, isError, error, refetch } = useAssessment(slug)
   const submit = useSubmitAssessment(slug)
 
-  const startFresh = useMemo(
-    () => () => {
-      setAnswers({})
-      setResult(null)
-      setPhase('quiz')
-    },
-    [],
-  )
+  const startFresh = () => {
+  submit.reset()
+  setSubmissionError(null)
+  setAnswers({})
+  setResult(null)
+  setPhase('quiz')
+}
 
   if (isLoading) {
     return (
@@ -397,24 +418,33 @@ export function AssessmentPage() {
         <Result assessment={assessment} result={result} onRetry={startFresh} />
       ) : (
         <Quiz
-          assessment={assessment}
-          answers={answers}
-          setAnswers={setAnswers}
-          isSubmitting={submit.isPending}
-          onSubmit={() =>
-            submit.mutate(
-              { assessmentId: assessment.id, answers },
-              {
-                onSuccess: (data) => {
-                  setResult(data)
-                  setPhase('result')
-                  window.scrollTo({ top: 0 })
-                },
-                onError: () => navigate(0),
-              },
-            )
-          }
-        />
+  assessment={assessment}
+  answers={answers}
+  setAnswers={setAnswers}
+  isSubmitting={submit.isPending}
+  errorMessage={submissionError}
+  onSubmit={() => {
+    setSubmissionError(null)
+
+    submit.mutate(
+      { assessmentId: assessment.id, answers },
+      {
+        onSuccess: (data) => {
+          setResult(data)
+          setPhase('result')
+          window.scrollTo({ top: 0 })
+        },
+        onError: (error) => {
+          setSubmissionError(
+            errorMessage(error, 'Your submission could not be completed. Please try again.'),
+          )
+          // 409: passed already or out of attempts. Refresh the counts the intro shows.
+          if (isApiError(error) && error.status === 409) void refetch()
+        },
+      },
+    )
+  }}
+/>
       )}
     </Frame>
   )

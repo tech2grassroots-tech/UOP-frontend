@@ -26,6 +26,7 @@ import {
   Textarea,
   toast,
 } from '@/components/ui'
+import { LessonText, YouTubePlayer } from '@/components/course'
 import { LearnerShell } from '@/features/dashboard/learner-shell'
 import { CurriculumRail, CurriculumRailSkeleton } from './curriculum-rail'
 import { useCompleteLesson, useCoursePlayer, useLesson } from '@/api/queries'
@@ -46,6 +47,11 @@ const TYPE_LABEL: Record<LessonType, string> = {
 function LessonStage({ lesson }: { lesson: LessonDetail }) {
   // Remounted per lesson by the `key` at the call site, so this resets itself.
   const [isPlaying, setIsPlaying] = useState(false)
+
+  // Expert courses host their videos on YouTube.
+  if (lesson.video?.provider === 'youtube') {
+    return <YouTubePlayer videoId={lesson.video.id} title={lesson.title} posterUrl={lesson.posterUrl} />
+  }
 
   if (isPlaying && lesson.videoUrl) {
     return (
@@ -161,7 +167,7 @@ function LessonBody({
         </div>
       </div>
 
-      <p className="mt-4 max-w-prose text-body-lg text-ink-muted">{lesson.body}</p>
+      <LessonText text={lesson.body} className="mt-4" />
 
       <Tabs defaultValue="overview" className="mt-6">
         <TabsList className="overflow-x-auto">
@@ -185,7 +191,6 @@ function LessonBody({
               Part of {lesson.moduleTitle}. Lesson {lesson.indexInCourse} of {lesson.lessonCount} in{' '}
               {lesson.courseTitle}.
             </p>
-            <p>{lesson.body}</p>
           </div>
         </TabsContent>
 
@@ -324,7 +329,10 @@ function PlayerView({ player, lesson, slug }: PlayerViewProps) {
           </div>
         </div>
 
-        <LessonStage key={lesson.id} lesson={lesson} />
+        {/* Reading lessons with no video skip the stage rather than showing an empty player. */}
+        {lesson.type === 'reading' && !lesson.video && !lesson.videoUrl ? null : (
+          <LessonStage key={lesson.id} lesson={lesson} />
+        )}
 
         <LessonBody
           lesson={lesson}

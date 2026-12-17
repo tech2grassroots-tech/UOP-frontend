@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { LogOut, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { Avatar } from '@/components/ui/avatar'
@@ -10,7 +10,11 @@ export interface NavItem {
   icon: LucideIcon
   /** Match the route exactly instead of by prefix. */
   end?: boolean
+  /** Other paths (and the pages under them) that also highlight this item, e.g. with `end`. */
+  alsoActiveOn?: string[]
 }
+
+const isUnder = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`)
 
 export interface SidebarProps {
   items: NavItem[]
@@ -18,7 +22,11 @@ export interface SidebarProps {
   /** Replaces the lettered logo tile with a user photo - Design System §9. */
   profile?: { name: string; subtitle?: string; avatarUrl?: string }
   cta?: { label: string; onClick?: () => void }
+  /** Optional control between the logo and the menu, e.g. the workspace switcher. */
+  header?: React.ReactNode
   onLogout?: () => void
+  /** Called after selecting a route, e.g. to dismiss a mobile navigation drawer. */
+  onNavigate?: () => void
   className?: string
 }
 
@@ -26,7 +34,17 @@ const itemClass =
   'flex h-9 items-center gap-2.5 rounded-sm border border-transparent px-3 text-nav font-medium transition-colors'
 
 /** Sidebar navigation - Design System §9. Fixed 280px on desktop. */
-export function Sidebar({ items, footerItems = [], profile, cta, onLogout, className }: SidebarProps) {
+export function Sidebar({
+  items,
+  footerItems = [],
+  profile,
+  cta,
+  header,
+  onLogout,
+  onNavigate,
+  className,
+}: SidebarProps) {
+  const { pathname } = useLocation()
   return (
     <aside
       className={cn(
@@ -52,16 +70,19 @@ export function Sidebar({ items, footerItems = [], profile, cta, onLogout, class
         </div>
       </div>
 
-      <nav className="mt-8 flex flex-col gap-2" aria-label="Main">
+      {header ? <div className="mt-6">{header}</div> : null}
+
+      <nav className={cn('flex flex-col gap-2', header ? 'mt-4' : 'mt-8')} aria-label="Main">
         {items.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
+            onClick={onNavigate}
             className={({ isActive }) =>
               cn(
                 itemClass,
-                isActive
+                isActive || item.alsoActiveOn?.some((base) => isUnder(pathname, base))
                   ? 'border-brand bg-brand-subtle text-brand'
                   : 'text-ink-muted hover:bg-surface-subtle',
               )
@@ -84,6 +105,7 @@ export function Sidebar({ items, footerItems = [], profile, cta, onLogout, class
           <NavLink
             key={item.to}
             to={item.to}
+            onClick={onNavigate}
             className={({ isActive }) =>
               cn(itemClass, isActive ? 'text-brand' : 'text-ink-muted hover:bg-surface-subtle')
             }

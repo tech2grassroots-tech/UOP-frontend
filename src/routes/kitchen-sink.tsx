@@ -42,6 +42,7 @@ import {
   ErrorState,
   Field,
   IconBox,
+  FileInput,
   Input,
   Label,
   MetricCard,
@@ -395,6 +396,18 @@ export function KitchenSinkPage() {
 
               <Field label="Password" hint="At least 8 characters.">
                 {(props) => <PasswordInput placeholder="••••••••" {...props} />}
+              </Field>
+
+              <Field label="CV" hint="PDF, up to 10 MB.">
+                {(props) => (
+                  <FileInput
+                    accept="application/pdf,.pdf"
+                    buttonLabel="Choose PDF"
+                    fileName="Amara-Diallo-CV.pdf"
+                    onFileSelect={() => undefined}
+                    {...props}
+                  />
+                )}
               </Field>
 
               <Field label="Level">

@@ -178,6 +178,31 @@ behaviour come from Radix.
 
 `SelectTrigger` also accepts `invalid`, so it errors the same way an input does.
 
+### FileInput
+
+A file picker that matches the other fields (it reuses `fieldBaseClass`). The
+native input stays in the page, visually hidden, so labels, keyboard focus and
+screen readers behave normally. Not in the Figma file; added for the expert
+application's CV and ID uploads.
+
+```tsx
+<Field label="CV" required error={errors.cv} hint="PDF, up to 10 MB.">
+  {(props) => (
+    <FileInput
+      accept="application/pdf,.pdf"
+      buttonLabel="Choose PDF"
+      fileName={cv?.fileName}
+      isUploading={upload.isPending}
+      onFileSelect={(file) => file && upload.mutate({ kind: 'cv', file })}
+      {...props}
+    />
+  )}
+</Field>
+```
+
+`onFileSelect` gets the chosen `File`, or `null` when the picker is cancelled.
+The input resets after each choice, so picking the same file again still fires.
+
 ### Label
 
 12/500, `ink` normally and `ink-muted` when disabled. Built on Radix Label, so

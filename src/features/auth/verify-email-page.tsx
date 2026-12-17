@@ -1,65 +1,75 @@
+
 import { CheckCircle2, MailWarning } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Alert, Button, IconBox, Spinner } from '@/components/ui'
 import { AuthLayout } from './auth-layout'
-import { useResendVerification, useVerifyEmail } from '@/api/queries'
-import { isApiError } from '@/lib/http'
+import { supabase } from '@/lib/supabase'
 
-/**
- * Landing page for the link in the verification email. With no token it shows
- * the "check your inbox" state instead, which is where a new sign-up lands.
- */
 export function VerifyEmailPage() {
   const [params] = useSearchParams()
-  const token = params.get('token') ?? ''
   const email = params.get('email') ?? ''
-  const verify = useVerifyEmail()
-  const resend = useResendVerification()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [isConfirmed, setIsConfirmed] = useState(false)
+  const [isResending, setIsResending] = useState(false)
+  const [feedback, setFeedback] = useState<string | null>(null)
+  const [resendSuccess, setResendSuccess] = useState(false)
 
   useEffect(() => {
-    if (token) verify.mutate(token)
-    // Runs once for the token that arrived in the URL.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+    let active = true
 
-  if (!token) {
-    return (
-      <AuthLayout
-        title="Confirm your email"
-        description={
-          email
-            ? `We sent a confirmation link to ${email}.`
-            : 'We sent a confirmation link to the address you signed up with.'
-        }
-      >
-        <IconBox tone="subtle">
-          <MailWarning aria-hidden strokeWidth={1.5} />
-        </IconBox>
-        <p className="pt-4 text-ui-md text-ink-muted">
-          You need to confirm your email before you can enroll. The link expires in 24 hours.
-        </p>
-        {resend.isSuccess ? (
-          <div className="pt-4">
-            <Alert variant="success">{resend.data.message}</Alert>
-          </div>
-        ) : null}
-        <Button
-          variant="secondary"
-          fullWidth
-          className="mt-5"
-          isLoading={resend.isPending}
-          onClick={() => resend.mutate(email)}
-        >
-          Resend the link
-        </Button>
-      </AuthLayout>
-    )
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return
+      setIsConfirmed(Boolean(session?.user.email_confirmed_at))
+      setIsLoading(false)
+    })
+
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return
+      setIsConfirmed(Boolean(data.session?.user.email_confirmed_at) && !error)
+      setIsLoading(false)
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  const resendLink = async () => {
+    if (!email) {
+      setFeedback('We need your email address to resend the confirmation link.')
+      return
+    }
+
+    setIsResending(true)
+    setFeedback(null)
+    setResendSuccess(false)
+
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: `${window.location.origin}/verify-email?email=${encodeURIComponent(email)}`,
+      },
+    })
+
+    setIsResending(false)
+
+    if (error) {
+      setFeedback(error.message)
+      return
+    }
+
+    setResendSuccess(true)
   }
 
-  if (verify.isPending) {
+  if (isLoading) {
     return (
-      <AuthLayout title="Confirming your email">
+      <AuthLayout title="Checking your email confirmation">
         <div className="flex items-center gap-3 text-ink-muted">
           <Spinner />
           <span className="text-ui-md">One moment</span>
@@ -68,32 +78,55 @@ export function VerifyEmailPage() {
     )
   }
 
-  if (verify.isError) {
+  if (isConfirmed) {
     return (
-      <AuthLayout title="That link did not work">
-        <Alert variant="danger">
-          {isApiError(verify.error) ? verify.error.message : 'The link is invalid or has expired.'}
-        </Alert>
-        <Button
-          variant="secondary"
-          fullWidth
-          className="mt-5"
-          isLoading={resend.isPending}
-          onClick={() => resend.mutate(email)}
-        >
-          Send a new link
+      <AuthLayout title="Email confirmed" description="Your email address has been confirmed.">
+        <IconBox tone="subtle">
+          <CheckCircle2 aria-hidden strokeWidth={1.5} className="text-success" />
+        </IconBox>
+        <Button asChild fullWidth className="mt-5">
+          <Link to="/dashboard">Go to your dashboard</Link>
         </Button>
       </AuthLayout>
     )
   }
 
   return (
-    <AuthLayout title="Email confirmed" description={verify.data?.message}>
+    <AuthLayout
+      title="Confirm your email"
+      description={
+        email
+          ? `We sent a confirmation link to ${email}.`
+          : 'Check the inbox of the email address you used to sign up.'
+      }
+    >
       <IconBox tone="subtle">
-        <CheckCircle2 aria-hidden strokeWidth={1.5} className="text-success" />
+        <MailWarning aria-hidden strokeWidth={1.5} />
       </IconBox>
-      <Button asChild fullWidth className="mt-5">
-        <Link to="/dashboard">Go to your dashboard</Link>
+      <p className="pt-4 text-ui-md text-ink-muted">
+        Confirm your email address before enrolling. Check your spam folder if the message is missing.
+      </p>
+
+      {feedback ? (
+        <div className="pt-4">
+          <Alert variant="danger">{feedback}</Alert>
+        </div>
+      ) : null}
+
+      {resendSuccess ? (
+        <div className="pt-4">
+          <Alert variant="success">A new confirmation link has been sent.</Alert>
+        </div>
+      ) : null}
+
+      <Button
+        variant="secondary"
+        fullWidth
+        className="mt-5"
+        isLoading={isResending}
+        onClick={() => void resendLink()}
+      >
+        Resend the link
       </Button>
     </AuthLayout>
   )

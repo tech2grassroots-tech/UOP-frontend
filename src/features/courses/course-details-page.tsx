@@ -22,7 +22,7 @@ import {
   TabsTrigger,
 } from '@/components/ui'
 import { SiteHeader } from '@/components/layout'
-import { AuthModal, useSession } from '@/features/auth'
+import { SignInDialog, useSession } from '@/features/auth'
 import { useCourse } from '@/api/queries'
 import { formatCurrency, formatDurationShort } from '@/lib/format'
 import type { CourseDetail, Module } from '@/api/types'
@@ -109,35 +109,30 @@ function PriceCard({
 export function CourseDetailsPage() {
   const { slug = '' } = useParams()
   const navigate = useNavigate()
-  const { isSignedIn, signIn } = useSession()
+  const { isSignedIn } = useSession()
   const [authOpen, setAuthOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState('overview')
   const { data: course, isLoading, isError, error, refetch } = useCourse(slug)
 
-  /** Signed-out learners authenticate first, then land on checkout. */
+  /** Signed-out learners authenticate first, then continue to enrollment. */
   const startEnrollment = () => {
-    if (isSignedIn) navigate(`/courses/${slug}/enroll`)
-    else setAuthOpen(true)
-  }
+    if (isSignedIn) {
+      navigate(`/courses/${slug}/enroll`)
+      return
+    }
 
-  const continueAfterAuth = () => {
-    signIn('demo-session-token')
-    setAuthOpen(false)
-    navigate(`/courses/${slug}/enroll`)
+    setAuthOpen(true)
   }
 
   return (
     <div className="min-h-dvh bg-surface">
-      <SiteHeader
-        onProfileClick={() => (isSignedIn ? navigate('/dashboard') : setAuthOpen(true))}
-        profileLabel={isSignedIn ? 'Profile' : 'Sign In'}
-      />
+      <SiteHeader />
 
       <div className="border-b border-border">
         <div className="mx-auto max-w-[1217px] px-6 py-2.5">
           <Breadcrumb
             items={[
-              { label: 'Marketplace', href: '/marketplace' },
-              { label: course?.category ?? 'Courses', href: '/courses' },
+              { label: 'Courses', href: '/courses' },
               { label: course?.title ?? 'Course' },
             ]}
           />
@@ -174,7 +169,7 @@ export function CourseDetailsPage() {
             <div className="flex min-w-0 flex-col gap-6">
               <Hero course={course} />
 
-              <Tabs defaultValue="overview">
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList>
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="curriculum">Curriculum</TabsTrigger>
@@ -207,7 +202,7 @@ export function CourseDetailsPage() {
                       <h2 className="text-heading-lg font-semibold text-ink">
                         Curriculum Highlights
                       </h2>
-                      <Button variant="link" onClick={() => undefined}>
+                      <Button variant="link" onClick={() => setActiveTab('curriculum')}>
                         View Full Curriculum
                       </Button>
                     </div>
@@ -363,23 +358,36 @@ export function CourseDetailsPage() {
                 <div className="flex items-center gap-3 pt-4">
                   <Avatar size="md" name={course.instructor.name} src={course.instructor.avatarUrl} />
                   <div>
-                    <p className="text-ui-md font-semibold text-ink">{course.instructor.name}</p>
+                    <p className="text-ui-md font-semibold text-ink">
+                      {course.instructor.hasProfile ? (
+                        <Link to={`/experts/${course.instructor.id}`} className="hover:text-brand hover:underline">
+                          {course.instructor.name}
+                        </Link>
+                      ) : (
+                        course.instructor.name
+                      )}
+                    </p>
                     <p className="text-label-sm text-ink-muted">{course.instructor.title}</p>
                   </div>
                 </div>
                 <p className="pt-4 text-ui-md leading-5 text-ink-muted">{course.instructor.bio}</p>
-                <Button variant="link" className="mt-3">
-                  Read full bio
-                </Button>
+                {/* Only approved experts have a profile page; catalogue instructors show the bio above only. */}
+                {course.instructor.hasProfile ? (
+                  <Button asChild variant="link" className="mt-3">
+                    <Link to={`/experts/${course.instructor.id}`}>View profile</Link>
+                  </Button>
+                ) : null}
               </Card>
             </aside>
           </div>
         )}
       </div>
 
-      <AuthModal
+      <SignInDialog
         open={authOpen}
         onOpenChange={setAuthOpen}
+        returnTo={`/courses/${slug}`}
+        onAuthenticated={() => navigate(`/courses/${slug}/enroll`)}
         context={
           course
             ? {
@@ -389,9 +397,6 @@ export function CourseDetailsPage() {
               }
             : undefined
         }
-        onSignUp={continueAfterAuth}
-        onLogIn={continueAfterAuth}
-        onGoogle={continueAfterAuth}
       />
     </div>
   )

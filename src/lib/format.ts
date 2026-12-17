@@ -21,6 +21,19 @@ export function formatDate(value: string | Date): string {
   }).format(date)
 }
 
+/** A calendar day sent as YYYY-MM-DD, shown without shifting to another day in any time zone. */
+export function formatDay(day: string): string {
+  const [year, month, date] = day.split('-').map(Number)
+  return formatDate(new Date(year, month - 1, date, 12))
+}
+
+/** File sizes as people read them, e.g. "1.4 MB". */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
 export function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes} min`
   const hours = Math.floor(minutes / 60)

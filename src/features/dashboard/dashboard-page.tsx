@@ -1,7 +1,6 @@
-import { ArrowRight, Star } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
-  Badge,
   Button,
   Card,
   EmptyState,
@@ -9,71 +8,9 @@ import {
   Progress,
   Skeleton,
 } from '@/components/ui'
+import { CourseCard, CourseCardSkeleton } from '@/components/course'
 import { LearnerShell } from './learner-shell'
 import { useInProgress, useProfile, useRecommended } from '@/api/queries'
-import { formatCurrency } from '@/lib/format'
-import type { CourseLevel, CourseSummary } from '@/api/types'
-
-const LEVEL_TONE: Record<CourseLevel, 'success' | 'brand' | 'dark'> = {
-  Beginner: 'success',
-  Intermediate: 'brand',
-  Advanced: 'dark',
-}
-
-function CourseCard({ course }: { course: CourseSummary }) {
-  return (
-    <Card className="overflow-hidden rounded-lg">
-      <Link to={`/courses/${course.slug}`} className="block">
-        <div className="relative aspect-[298/139] w-full overflow-hidden bg-avatar">
-          {course.thumbnailUrl ? (
-            <img
-              src={course.thumbnailUrl}
-              alt=""
-              className="size-full object-cover"
-              loading="lazy"
-            />
-          ) : null}
-          <Badge
-            variant={LEVEL_TONE[course.level]}
-            size="sm"
-            className="absolute top-3 left-3 uppercase"
-          >
-            {course.level}
-          </Badge>
-        </div>
-        <div className="flex flex-col gap-1 p-4">
-          <p className="text-ui-md font-semibold text-ink">{course.title}</p>
-          <p className="text-label-sm font-normal text-ink-muted">{course.instructorName}</p>
-          <div className="mt-2 flex items-center justify-between">
-            <span className="flex items-center gap-1 text-label-sm font-semibold text-ink">
-              <Star aria-hidden className="size-3.5 fill-[#F5A623] text-[#F5A623]" />
-              {course.rating?.toFixed(1)}
-            </span>
-            <span className="text-ui-md font-semibold text-ink">
-              {formatCurrency(course.price.amount, course.price.currency)}
-            </span>
-          </div>
-        </div>
-      </Link>
-    </Card>
-  )
-}
-
-function CourseCardSkeleton() {
-  return (
-    <Card className="overflow-hidden rounded-lg">
-      <Skeleton className="aspect-[298/139] w-full rounded-none" />
-      <div className="flex flex-col gap-2 p-4">
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-4 w-1/3" />
-        <div className="mt-2 flex items-center justify-between">
-          <Skeleton className="h-4 w-10" />
-          <Skeleton className="h-5 w-20" />
-        </div>
-      </div>
-    </Card>
-  )
-}
 
 export function DashboardPage() {
   const profile = useProfile()
@@ -88,10 +25,21 @@ export function DashboardPage() {
         <h1 className="text-heading-page font-bold text-ink">
           {profile.isLoading ? (
             <Skeleton className="h-9 w-72" />
+          ) : profile.isError ? (
+            'Welcome back'
           ) : (
-            <>Welcome back, {firstName ?? 'learner'} 👋</>
+            <>Welcome back, {firstName ?? 'learner'} </>
           )}
         </h1>
+        {profile.isError ? (
+          <div className="pt-3">
+            <ErrorState
+              title="We could not load your profile details"
+              error={profile.error}
+              onRetry={() => void profile.refetch()}
+            />
+          </div>
+        ) : null}
         <p className="pt-1 text-body-lg text-ink-muted">
           You&rsquo;re one lesson away from building something that matters.
         </p>

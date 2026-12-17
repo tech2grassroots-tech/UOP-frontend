@@ -1,19 +1,12 @@
+
 import axios, { type AxiosError } from 'axios'
+import { supabase } from '@/lib/supabase'
 
 /** Shape every failed request is normalised to before it reaches the UI. */
 export interface ApiError {
   status: number
   message: string
-  /** Field-level messages, when the server returns them. */
   fieldErrors?: Record<string, string>
-}
-
-const TOKEN_KEY = 'uop.access_token'
-
-export const tokenStorage = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
 }
 
 export const http = axios.create({
@@ -22,9 +15,18 @@ export const http = axios.create({
   timeout: 20_000,
 })
 
-http.interceptors.request.use((config) => {
-  const token = tokenStorage.get()
-  if (token) config.headers.Authorization = `Bearer ${token}`
+/** Attach the current Supabase access token to backend requests. */
+http.interceptors.request.use(async (config) => {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
+
+  if (session?.access_token) {
+    config.headers.Authorization = `Bearer ${session.access_token}`
+  } else {
+    delete config.headers.Authorization
+  }
+
   return config
 })
 
@@ -32,20 +34,36 @@ http.interceptors.response.use(
   (response) => response,
   (error: AxiosError<{ message?: string; errors?: Record<string, string> }>) => {
     const status = error.response?.status ?? 0
+
     const apiError: ApiError = {
       status,
       message:
         error.response?.data?.message ??
-        (status === 0 ? 'Network error. Check your connection and try again.' : error.message),
+        (status === 0
+          ? 'Network error. Check your connection and try again.'
+          : error.message),
       fieldErrors: error.response?.data?.errors,
     }
-
-    if (status === 401) tokenStorage.clear()
 
     return Promise.reject(apiError)
   },
 )
 
 export function isApiError(error: unknown): error is ApiError {
-  return typeof error === 'object' && error !== null && 'status' in error && 'message' in error
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    'message' in error
+  )
+}
+
+/**
+ * Readable message for any rejected request. The interceptor rejects with a
+ * plain `ApiError` object, not an `Error`, so `instanceof Error` misses it.
+ */
+export function errorMessage(error: unknown, fallback: string): string {
+  if (isApiError(error) && error.message) return error.message
+  if (error instanceof Error && error.message) return error.message
+  return fallback
 }

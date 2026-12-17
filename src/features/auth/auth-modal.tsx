@@ -51,7 +51,8 @@ export interface AuthModalProps {
   context?: AuthModalContext
   onSignUp?: (values: SignUpValues) => Promise<void> | void
   onLogIn?: (values: LogInValues) => Promise<void> | void
-  onGoogle?: () => void
+  onGoogle?: () => Promise<void> | void
+feedback?: string | null
   onForgotPassword?: () => void
 }
 
@@ -90,6 +91,7 @@ export function AuthModal({
   onSignUp,
   onLogIn,
   onGoogle,
+  feedback,
   onForgotPassword,
 }: AuthModalProps) {
   const navigate = useNavigate()
@@ -209,13 +211,24 @@ export function AuthModal({
           </TabsContent>
         </Tabs>
 
+                {feedback ? (
+          <p role="alert" className="pt-3 text-ui-sm text-danger">
+            {feedback}
+          </p>
+        ) : null}
+
         <div className="flex items-center gap-3 pt-5">
           <Separator className="flex-1" />
           <span className="text-label-sm text-ink-muted">or</span>
           <Separator className="flex-1" />
         </div>
 
-        <Button variant="secondary" fullWidth className="mt-4 text-ink" onClick={onGoogle}>
+                <Button
+          variant="secondary"
+          fullWidth
+          className="mt-4 text-ink"
+          onClick={() => void onGoogle?.()}
+        >
           <GoogleMark />
           Continue with Google
         </Button>

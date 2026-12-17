@@ -12,6 +12,7 @@ import {
   toast,
 } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { useSession } from '@/hooks/use-session'
 
 const nav = [
   { label: 'Explore', href: '#programs', id: 'programs' },
@@ -78,6 +79,9 @@ export function LandingHeader() {
   const menuId = useId()
   const [active, setActive] = useState<NavId | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
+  // `/dashboard` asks signed-out visitors to sign in and then opens it.
+  const { isSignedIn } = useSession()
+  const accountLabel = isSignedIn ? 'Dashboard' : 'Sign in'
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -230,13 +234,8 @@ export function LandingHeader() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button
-            variant="primary"
-            size="sm"
-            className="hidden sm:inline-flex"
-            onClick={() => toast('Profile coming soon')}
-          >
-            Profile
+          <Button asChild variant="primary" size="sm" className="hidden sm:inline-flex">
+            <Link to="/dashboard">{accountLabel}</Link>
           </Button>
 
           <Button
@@ -322,13 +321,10 @@ export function LandingHeader() {
                     animationDelay: '280ms',
                   }}
                 >
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    fullWidth
-                    onClick={() => toast('Profile coming soon')}
-                  >
-                    Profile
+                  <Button asChild variant="primary" size="lg" fullWidth>
+                    <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
+                      {accountLabel}
+                    </Link>
                   </Button>
                   <Button
                     variant="secondary"

@@ -112,8 +112,85 @@ it to `components` or `lib`.
 - **Effects that call setState trip oxlint.** `react(set-state-in-effect)` is on.
   Reset per-item state with a `key` on the component instead, which is how the
   lesson player resets its video stage between lessons.
-- **Auth is a modal, not routes.** There is no `/login` or `/signup`. See
-  `src/features/auth/auth-modal.tsx`.
+- **Auth is a modal, not routes.** There is no `/login` or `/signup`. Use
+  `SignInDialog` (`src/features/auth/sign-in-dialog.tsx`), which wires
+  `AuthModal` to Supabase. Session state is `useSession` in `src/hooks`;
+  its `signOut()` also clears the query cache.
+- **Learner routes go under `RequireAuth`** in `src/routes/router.tsx`.
+  Signed-out visitors see a sign-in screen at the same URL. Links to "sign in"
+  simply point at `/dashboard`.
+- **Do not link to routes that do not exist.** The catch-all silently
+  redirects to `/`, so a dead link looks like a bug, not a 404.
+- **Public discovery** is `/courses` (search), `/academies` and
+  `/academies/:academyId/programmes/:programmeId` (courses filtered with
+  `programmeId`). `/portfolio/:learnerId` is public but opt-in: the learner
+  turns it on from `/profile`, and the API returns 404 while it is private.
+- **Roles come from `GET /me`** (`roles`, always including `learner`). Read
+  them with `useRoles()` from `src/hooks`. Role-only screens go under
+  `<RequireRole role="admin" />` (or `expert`) inside `RequireAuth`. This only
+  shapes the UI; the API returns 403 regardless of what the browser shows.
+- **The sidebar has three workspaces.** `LearnerShell` (the frame for every
+  signed-in screen) shows Learner, Expert or Admin items, chosen by the URL:
+  `/admin/...` is Admin, `/teach/...` is Expert, everything else is Learner.
+  People with the expert or admin role get a switch at the top of the sidebar
+  listing only the roles they hold. Each admin section has its own address
+  (`/admin/expert-applications`, `/admin/course-submissions`, `/admin/courses`,
+  `/admin/marketplace`) so the sidebar can highlight it; `/admin` and the old
+  `/admin?section=...` links redirect there. New admin or expert screens must
+  live under `/admin` or `/teach`, or the sidebar shows the wrong workspace.
+- **Learner-expert connections.** Public directory `/experts` and profiles
+  `/experts/:expertId` (ids are instructor ids); learners manage requests on
+  `/connections`, experts answer them on `/teach/connections`. Only approved
+  experts appear; the course page links the instructor to a profile only when
+  `instructor.hasProfile` is true. Status labels and the badge live in
+  `src/components/connections`; limits mirror the API in `CONNECTION_LIMITS`.
+  Opening the request dialog after sign-in is derived from the URL and the
+  viewer state, not set in an effect (oxlint `set-state-in-effect`).
+- **Expert applications.** Applicants use `/become-an-expert`; admins use the
+  queue on `/admin/expert-applications` and `/admin/expert-applications/:applicationId`. The CV and
+  ID are uploaded as soon as they are chosen (`useUploadExpertFile`, multipart)
+  and the form sends only their ids. Admins never see a stored file URL: "Open"
+  asks the API for a 5-minute download link, and each request is logged. The
+  status badge and labels live in `src/components/expert`. The consent text on
+  the form is placeholder copy awaiting legal review.
+- **Course authoring (experts).** `/teach` lists the expert's courses and
+  `/teach/courses/:courseId` is the editor (`src/features/teach`), both under
+  `<RequireRole role="expert" />`. Saving a draft only checks types and
+  maximums; the API applies the full rules when the course is sent for review
+  and returns errors keyed by path (`modules.0.lessons.1.youtubeUrl`).
+  `course-form-model.ts` converts between API content and the form, maps those
+  paths to form fields (`toFormPath`) and names them for the error list
+  (`describePath`). Keep the IDs of saved modules, lessons and questions when
+  sending a draft: they carry learners' progress across an approved edit.
+  Images upload on select (`useUploadCourseImage`) into a public bucket. Reading
+  lessons use a small text format (blank-line paragraphs, `##` headings, `-` and
+  `1.` lists, `[text](https://...)` links); the learner renderer must never
+  treat lesson text as HTML. Status badges live in `src/components/course`.
+- **Course review and takedown (admins).** The review queue is
+  `/admin/course-submissions` and the published list is `/admin/courses`. Reviews
+  open at `/admin/course-submissions/:submissionId` with a full preview,
+  correct answers marked, and a "what changed" list for edits
+  (`features/admin/course-changes.ts`, matched by item ID). The published list
+  takes courses down (hide, or remove access) and restores them; the reason
+  is for admins only.
+- **Lesson content for learners.** YouTube lessons play through
+  `YouTubePlayer` (`src/components/course`): nothing loads from YouTube until
+  the learner presses play, then the embed comes from youtube-nocookie.com.
+  Lesson text goes through `LessonText`, which parses the expert format in
+  `src/lib/lesson-text.ts` into React elements. Never render lesson text with
+  `dangerouslySetInnerHTML`. Reading lessons without a video show no player.
+- **Marketplace.** `/marketplace` and `/marketplace/:listingId` are public
+  (`src/features/marketplace`); applying opens `SignInDialog` when signed out.
+  `/marketplace/applications` is the learner's list, under `RequireAuth`.
+  Admins manage listings at `/admin/marketplace` and at
+  `/admin/marketplace/new` and `/admin/marketplace/:listingId` (form, publish,
+  close, delete drafts, applicants). Labels and badges live in
+  `src/components/marketplace`. Descriptions use the lesson text format and
+  render through `LessonText`. Pay is display text only: nothing here takes
+  payment. CVs open through 5-minute logged links, like expert documents.
+  Closing dates are calendar days: format them with `formatDay`, not `formatDate`.
+- **Skills are edited only on `/skills`.** The profile form shows them read-only
+  and never sends `skills`, so the two pages cannot overwrite each other.
 
 ## Data layer
 
