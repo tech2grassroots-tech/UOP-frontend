@@ -96,7 +96,7 @@ function Intro({
 ) : remaining <= 0 ? (
   <div className="pt-6">
     <Alert variant="danger" title="No attempts left">
-      You have used all {assessment.maxAttempts} attempts. Contact your mentor to request a
+      You have used all your {assessment.maxAttempts} attempts. Contact your mentor to request a
       reset.
     </Alert>
   </div>
